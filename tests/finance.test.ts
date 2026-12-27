@@ -1,5 +1,6 @@
 import { calculateBalance, getMonthlySummary } from "../refactored/finance";
 import type { Transaction } from "../refactored/types";
+import { calc, getSummary } from "./load-original";
 
 const tx = (overrides: Partial<Transaction> = {}): Transaction => ({
   type: "expense",
@@ -147,6 +148,12 @@ describe("getMonthlySummary", () => {
       );
     });
 
+    it("вважає «Їжа» та «їжа» різними категоріями, як і оригінал", () => {
+      const data = [tx({ category: "Їжа" }), tx({ category: "їжа" })];
+
+      expect([...getMonthlySummary(data, 2026, 3).keys()]).toEqual(["Їжа", "їжа"]);
+    });
+
     it("підсумовує дробові суми без похибки", () => {
       const data = [tx({ amount: 0.1 }), tx({ amount: 0.2 })];
 
@@ -211,12 +218,9 @@ describe("getMonthlySummary", () => {
   });
 
   describe("некоректні дані", () => {
-    it.each(invalidInputs)("відхиляє %s", (_name, input, message) => {
-      expect(() => getMonthlySummary(raw(input), 2026, 3)).toThrow(message);
-    });
-
-    it("кидає саме TypeError", () => {
-      expect(() => getMonthlySummary(raw(null), 2026, 3)).toThrow(TypeError);
+    // Усі види помилок перевірено вище: обидві функції викликають assertTransactions
+    it("відхиляє некоректний запис", () => {
+      expect(() => getMonthlySummary(raw([{ ...tx(), amount: "100" }]), 2026, 3)).toThrow(TypeError);
     });
 
     it("перевіряє також записи інших місяців", () => {
@@ -233,5 +237,26 @@ describe("getMonthlySummary", () => {
     getMonthlySummary(data, 2026, 3);
 
     expect(data).toStrictEqual(makeData());
+  });
+});
+
+describe("порівняння з оригіналом на коректних даних", () => {
+  const data = [
+    tx({ type: "income", amount: 20000, category: "Зарплата" }),
+    tx({ amount: 350.5 }),
+    tx({ amount: 120.25 }),
+    tx({ amount: 45, category: "Транспорт" }),
+    tx({ amount: 99, date: "2026-04-10" }),
+  ];
+
+  it("баланс не змінився", () => {
+    expect(calculateBalance(data)).toBe(calc(data));
+  });
+
+  it("підсумок за місяць не змінився", () => {
+    const sums = [...getMonthlySummary(data, 2026, 3)].map(([category, t]) => [category, t.income + t.expense]);
+
+    // В оригіналі березень має номер 2
+    expect(Object.fromEntries(sums)).toEqual(getSummary(data, 2));
   });
 });

@@ -1,9 +1,4 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
-// Файл original/calc.js не має експорту, а змінювати його не можна
-const source = readFileSync(join(__dirname, "../original/calc.js"), "utf8");
-const { calc, getSummary } = new Function(`${source}; return { calc, getSummary };`)();
+import { calc, getSummary } from "./load-original";
 
 const expense = (amount: unknown, date: unknown = "2026-03-10", category = "їжа") => ({
   type: "expense",
