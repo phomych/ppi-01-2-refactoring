@@ -1,0 +1,19 @@
+{
+  "name": "finance-refactoring",
+  "version": "1.0.0",
+  "description": "AI-асистований code review та рефакторинг (ПР1, частина 2, варіант 1)",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "tsc && jest"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@swc/core": "^1.15.0",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "jest": "^30.5.2",
+    "typescript": "^7.1.2"
+  }
+}
